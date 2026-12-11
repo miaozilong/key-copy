@@ -25,9 +25,7 @@ fn main() {
         }
     };
     let interval_ms: u64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(1);
-    let needle = args
-        .next()
-        .unwrap_or_else(|| "key-copy 接收端".to_string());
+    let needle = args.next().unwrap_or_else(|| "key-copy 接收端".to_string());
 
     sys::set_dpi_aware();
 
@@ -167,7 +165,9 @@ fn main() {
     }
 
     // 4. verify the received file (receiver writes next to its own exe)
-    let recv_dir = std::path::Path::new("target").join("release").join("received");
+    let recv_dir = std::path::Path::new("target")
+        .join("release")
+        .join("received");
     let candidate = recv_dir.join(&name);
     if candidate.exists() {
         let data = std::fs::read(&candidate).unwrap();

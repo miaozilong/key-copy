@@ -87,8 +87,12 @@ impl fmt::Display for ParseError {
         match self {
             ParseError::TooShort => write!(f, "frame too short"),
             ParseError::BadHex => write!(f, "invalid hex digit"),
-            ParseError::BadCrc { want, got } => write!(f, "crc mismatch (want {want:08x}, got {got:08x})"),
-            ParseError::BadXor { want, got } => write!(f, "xor mismatch (want {want:08x}, got {got:08x})"),
+            ParseError::BadCrc { want, got } => {
+                write!(f, "crc mismatch (want {want:08x}, got {got:08x})")
+            }
+            ParseError::BadXor { want, got } => {
+                write!(f, "xor mismatch (want {want:08x}, got {got:08x})")
+            }
             ParseError::BadKind(k) => write!(f, "unknown frame type '{k}'"),
             ParseError::BadLength => write!(f, "length field out of range"),
             ParseError::BadUtf8 => write!(f, "file name is not valid utf-8"),
@@ -133,7 +137,9 @@ fn hex_decode(s: &str) -> Result<Vec<u8>, ParseError> {
     let mut i = 0;
     while i < bytes.len() {
         let hi = (bytes[i] as char).to_digit(16).ok_or(ParseError::BadHex)?;
-        let lo = (bytes[i + 1] as char).to_digit(16).ok_or(ParseError::BadHex)?;
+        let lo = (bytes[i + 1] as char)
+            .to_digit(16)
+            .ok_or(ParseError::BadHex)?;
         out.push(((hi << 4) | lo) as u8);
         i += 2;
     }

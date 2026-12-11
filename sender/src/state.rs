@@ -165,7 +165,9 @@ impl SenderState {
     }
 
     pub fn elapsed_secs(&self) -> f64 {
-        self.started.map(|t| t.elapsed().as_secs_f64()).unwrap_or(0.0)
+        self.started
+            .map(|t| t.elapsed().as_secs_f64())
+            .unwrap_or(0.0)
     }
 
     pub fn eta_secs(&self) -> Option<f64> {

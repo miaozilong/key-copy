@@ -70,7 +70,9 @@ fn do_locate(state: &Arc<Mutex<SenderState>>) -> bool {
             true
         }
         None => {
-            st.log_line("自动定位失败: 屏幕上没有找到 init / receving 二维码（请确认接收端窗口可见）");
+            st.log_line(
+                "自动定位失败: 屏幕上没有找到 init / receving 二维码（请确认接收端窗口可见）",
+            );
             false
         }
     }
@@ -409,7 +411,11 @@ fn run_transfer(state: Arc<Mutex<SenderState>>, path: PathBuf) {
     // 5. data blocks
     {
         let mut st = state.lock().unwrap();
-        set_phase(&mut st, Phase::Sending, format!("发送中 0/{chunk_count} 块"));
+        set_phase(
+            &mut st,
+            Phase::Sending,
+            format!("发送中 0/{chunk_count} 块"),
+        );
         st.log_line(format!("握手成功，开始发送 {chunk_count} 块数据"));
     }
     for idx in 0..chunk_count {
@@ -536,9 +542,12 @@ fn run_transfer(state: Arc<Mutex<SenderState>>, path: PathBuf) {
             }
         }
         end_tries += 1;
-        match wait_ack(&state, &stop, Duration::from_millis(params.retry_ms as u64 * 3), |qs| {
-            matches!(qs, QrState::Done { sid: s, .. } if *s == sid)
-        }) {
+        match wait_ack(
+            &state,
+            &stop,
+            Duration::from_millis(params.retry_ms as u64 * 3),
+            |qs| matches!(qs, QrState::Done { sid: s, .. } if *s == sid),
+        ) {
             Wait::Ok => break,
             Wait::Stopped => {
                 stopped(&state);

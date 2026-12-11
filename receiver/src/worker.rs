@@ -120,7 +120,15 @@ fn handle_body(st: &mut ReceiverState, body: &str) {
                 chunk_count,
                 file_crc,
                 name,
-            } => on_hello(st, sid, total_bytes, chunk_size, chunk_count, file_crc, name),
+            } => on_hello(
+                st,
+                sid,
+                total_bytes,
+                chunk_size,
+                chunk_count,
+                file_crc,
+                name,
+            ),
             Frame::Data {
                 sid,
                 index,
@@ -276,7 +284,10 @@ fn on_data(st: &mut ReceiverState, sid: u32, index: u32, chunk_count: u32, data:
     }
     if data.len() != expect {
         st.frames_bad += 1;
-        let msg = format!("块 {index} 长度错误: {} / 期望 {expect}，已丢弃", data.len());
+        let msg = format!(
+            "块 {index} 长度错误: {} / 期望 {expect}，已丢弃",
+            data.len()
+        );
         st.log_line(msg);
         return;
     }

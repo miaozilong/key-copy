@@ -29,7 +29,10 @@ fn main() {
                 println!("  {:?} stats={:?}", c, keycopy_core::hook::stats());
             }
         }
-        println!("total {count} chars, stats={:?}", keycopy_core::hook::stats());
+        println!(
+            "total {count} chars, stats={:?}",
+            keycopy_core::hook::stats()
+        );
         return;
     }
     std::thread::sleep(Duration::from_millis(400));

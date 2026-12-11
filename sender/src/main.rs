@@ -83,7 +83,13 @@ fn run_headless(state: Arc<Mutex<state::SenderState>>, argv: &[String]) -> efram
         std::thread::sleep(std::time::Duration::from_millis(250));
         let (phase, msg, acked, total, retr) = {
             let st = state.lock().unwrap();
-            (st.phase, st.message.clone(), st.acked, st.chunk_count, st.retransmits)
+            (
+                st.phase,
+                st.message.clone(),
+                st.acked,
+                st.chunk_count,
+                st.retransmits,
+            )
         };
         if msg != last_msg {
             let line = format!(

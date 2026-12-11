@@ -38,12 +38,12 @@ fn vk_for_char(c: char) -> Option<(u16, bool)> {
         '0'..='9' => Some((c as u16, false)),
         'a'..='z' => Some((c.to_ascii_uppercase() as u16, false)),
         'A'..='Z' => Some((c as u16, true)),
-        '/' => Some((0xBF, false)),  // VK_OEM_2
-        ';' => Some((0xBA, false)),  // VK_OEM_1
-        '.' => Some((0xBE, false)),  // VK_OEM_PERIOD
-        ',' => Some((0xBC, false)),  // VK_OEM_COMMA
-        '-' => Some((0xBD, false)),  // VK_OEM_MINUS
-        '=' => Some((0xBB, false)),  // VK_OEM_PLUS
+        '/' => Some((0xBF, false)), // VK_OEM_2
+        ';' => Some((0xBA, false)), // VK_OEM_1
+        '.' => Some((0xBE, false)), // VK_OEM_PERIOD
+        ',' => Some((0xBC, false)), // VK_OEM_COMMA
+        '-' => Some((0xBD, false)), // VK_OEM_MINUS
+        '=' => Some((0xBB, false)), // VK_OEM_PLUS
         _ => None,
     }
 }
@@ -97,7 +97,8 @@ fn push_char(out: &mut Vec<INPUT>, c: char, mode: InjectMode) -> Result<(), Stri
             Ok(())
         }
         InjectMode::VirtualKey => {
-            let (vk, shift) = vk_for_char(c).ok_or_else(|| format!("字符 {c:?} 无法用虚拟键发送"))?;
+            let (vk, shift) =
+                vk_for_char(c).ok_or_else(|| format!("字符 {c:?} 无法用虚拟键发送"))?;
             let scan = unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_VSC) } as u16;
             let shift_scan = 0x2Au16; // VK_SHIFT scancode
             if shift {

@@ -30,7 +30,12 @@ impl QrState {
     pub fn text(&self) -> String {
         match self {
             QrState::Init => "init".to_string(),
-            QrState::Receiving { sid, next, total, ok } => format!(
+            QrState::Receiving {
+                sid,
+                next,
+                total,
+                ok,
+            } => format!(
                 "receving|{:08x}|{}|{}|{}",
                 sid,
                 next,
