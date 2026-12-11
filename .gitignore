@@ -1,0 +1,18 @@
+# 构建产物
+/target
+**/*.pdb
+**/*.exe
+**/*.dll
+dist/
+
+# 运行期生成
+*.log
+received/
+*.part
+
+# 编辑器
+.vs/
+.vscode/
+.idea/
+*.user
+Cargo.lock.bak

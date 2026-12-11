@@ -1,0 +1,17 @@
+[package]
+name = "keycopy-receiver"
+description = "key-copy receiver: shows a QR status code and stores the incoming file"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "receiver"
+path = "src/main.rs"
+
+[dependencies]
+keycopy-core.workspace = true
+eframe.workspace = true
+egui.workspace = true
+crc32fast.workspace = true

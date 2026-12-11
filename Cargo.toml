@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["keycopy-core", "receiver", "sender"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.82"
+
+[workspace.dependencies]
+keycopy-core = { path = "keycopy-core" }
+crc32fast = "1.4"
+qrcode = { version = "0.14", default-features = false }
+rqrr = { version = "0.11", default-features = false }
+eframe = "0.31"
+egui = "0.31"
+rfd = "0.15"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 3

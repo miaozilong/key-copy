@@ -1,0 +1,18 @@
+[package]
+name = "keycopy-sender"
+description = "key-copy sender: reads the receiver QR code and types the file over the keyboard channel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "sender"
+path = "src/main.rs"
+
+[dependencies]
+keycopy-core.workspace = true
+eframe.workspace = true
+egui.workspace = true
+rfd.workspace = true
+crc32fast.workspace = true
