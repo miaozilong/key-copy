@@ -27,7 +27,7 @@ pub struct Params {
 impl Default for Params {
     fn default() -> Self {
         Self {
-            interval_ms: 3,
+            interval_ms: 2,
             start_delay_s: 3,
             retry_ms: 800,
             max_retries: 0,
@@ -68,7 +68,11 @@ impl Phase {
     pub fn is_busy(&self) -> bool {
         matches!(
             self,
-            Phase::CountingDown | Phase::WaitingInit | Phase::Handshake | Phase::Sending | Phase::Finishing
+            Phase::CountingDown
+                | Phase::WaitingInit
+                | Phase::Handshake
+                | Phase::Sending
+                | Phase::Finishing
         )
     }
 }

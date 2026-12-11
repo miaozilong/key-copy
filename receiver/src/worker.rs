@@ -166,7 +166,6 @@ fn on_hello(
         }
     }
 
-    let safe = sanitize_name(&name);
     let dir = st.save_dir.clone();
     if let Err(e) = std::fs::create_dir_all(&dir) {
         st.phase = Phase::Failed;
@@ -175,7 +174,18 @@ fn on_hello(
         st.log_line(m);
         return;
     }
-    let part_path = dir.join(format!("{safe}.part"));
+    let (safe, part_path) = {
+        let mut safe = sanitize_name(&name);
+        // never overwrite a previously received file
+        let existing = dir.join(&safe);
+        if existing.exists() {
+            let uniq = crate::state::unique_path(&dir, &safe);
+            if let Some(n) = uniq.file_name() {
+                safe = n.to_string_lossy().to_string();
+            }
+        }
+        (safe.clone(), dir.join(format!("{safe}.part")))
+    };
     let final_path = dir.join(&safe);
     let file = match OpenOptions::new()
         .create(true)

@@ -195,8 +195,32 @@ pub fn sanitize_name(name: &str) -> String {
     } else {
         trimmed
     };
-    if s.len() > 150 {
-        s.truncate(150);
+    if s.chars().count() > 120 {
+        s = s.chars().take(120).collect();
     }
     s
+}
+
+/// Pick a free file name so an existing file is never silently overwritten.
+pub fn unique_path(dir: &std::path::Path, name: &str) -> std::path::PathBuf {
+    let first = dir.join(name);
+    if !first.exists() {
+        return first;
+    }
+    let p = std::path::Path::new(name);
+    let stem = p
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "received".into());
+    let ext = p.extension().map(|s| s.to_string_lossy().to_string());
+    for i in 1..10_000 {
+        let candidate = match &ext {
+            Some(e) => dir.join(format!("{stem} ({i}).{e}")),
+            None => dir.join(format!("{stem} ({i})")),
+        };
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    dir.join(format!("{stem}-{}", std::process::id()))
 }
