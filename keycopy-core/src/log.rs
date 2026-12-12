@@ -44,6 +44,28 @@ macro_rules! logln {
     ($($arg:tt)*) => {{
         let s = format!($($arg)*);
         $crate::log::write(&s);
-        println!("{s}");
+        // never panic when there is no console (double-clicked exe)
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stdout(), "{s}");
     }};
+}
+
+/// Route panics into the log file so a silent crash still leaves a trace.
+pub fn install_panic_hook() {
+    std::panic::set_hook(Box::new(|info| {
+        let location = info
+            .location()
+            .map(|l| format!("{}:{}", l.file(), l.line()))
+            .unwrap_or_else(|| "?".to_string());
+        let msg = if let Some(s) = info.payload().downcast_ref::<&str>() {
+            (*s).to_string()
+        } else if let Some(s) = info.payload().downcast_ref::<String>() {
+            s.clone()
+        } else {
+            "unknown panic payload".to_string()
+        };
+        write(&format!("PANIC at {location}: {msg}"));
+        let bt = std::backtrace::Backtrace::force_capture();
+        write(&format!("backtrace:\n{bt}"));
+    }));
 }

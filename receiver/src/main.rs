@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 fn main() -> eframe::Result<()> {
     keycopy_core::sys::set_dpi_aware();
+    keycopy_core::log::install_panic_hook();
     let exe_dir = keycopy_core::sys::exe_dir();
     keycopy_core::log::init(exe_dir.join("receiver.log"));
     let save_dir = exe_dir.join("received");
@@ -50,9 +51,19 @@ fn main() -> eframe::Result<()> {
             .with_min_inner_size([700.0, 720.0]),
         ..Default::default()
     };
-    eframe::run_native(
+    keycopy_core::logln!("receiver: creating window");
+    let res = eframe::run_native(
         "key-copy receiver",
         options,
         Box::new(move |cc| Ok(Box::new(ui::ReceiverApp::new(cc, state, tx)))),
-    )
+    );
+    if let Err(e) = &res {
+        keycopy_core::log::write(&format!("run_native error: {e:?}"));
+        keycopy_core::sys::message_box(&format!(
+            "接收端启动失败:\n{e:?}\n\n详情见程序目录下的 receiver.log"
+        ));
+    } else {
+        keycopy_core::logln!("receiver: window loop finished");
+    }
+    res
 }

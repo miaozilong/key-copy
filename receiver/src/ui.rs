@@ -98,7 +98,9 @@ fn kv(ui: &mut egui::Ui, key: &str, value: impl Into<egui::WidgetText>) {
 }
 
 impl eframe::App for ReceiverApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx_owned = ui.ctx().clone();
+        let ctx = &ctx_owned;
         // Second input path: characters as egui sees them. The worker only
         // uses one source at a time, so feeding both cannot duplicate data.
         {
@@ -139,7 +141,7 @@ impl eframe::App for ReceiverApp {
             ctx.request_repaint_after(std::time::Duration::from_millis(150));
         }
 
-        egui::TopBottomPanel::top("header").show(ctx, |ui| {
+        egui::Panel::top("header").show(ui, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new("key-copy 接收端").size(20.0).strong());
@@ -179,7 +181,7 @@ impl eframe::App for ReceiverApp {
             ui.add_space(4.0);
         });
 
-        egui::TopBottomPanel::bottom("actions").show(ctx, |ui| {
+        egui::Panel::bottom("actions").show(ui, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 let can_reset = phase != Phase::Idle;
@@ -209,7 +211,7 @@ impl eframe::App for ReceiverApp {
             ui.add_space(4.0);
         });
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             egui::ScrollArea::vertical()
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
@@ -248,9 +250,10 @@ impl eframe::App for ReceiverApp {
                         ),
                         None => "0.0%".to_string(),
                     };
+                    let bar_width = ui.available_width();
                     ui.add(
                         egui::ProgressBar::new(frac)
-                            .desired_width(f32::INFINITY)
+                            .desired_width(bar_width)
                             .text(bar_text),
                     );
                     ui.add_space(10.0);

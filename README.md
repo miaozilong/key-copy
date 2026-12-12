@@ -127,8 +127,18 @@ CI：推送到 GitHub 后 `.github/workflows/build.yml` 自动在 `windows-lates
 
 ## 日志
 
-两个 exe 都会在自身目录写 `sender.log` / `receiver.log`（release 版没有控制台窗口）。
-界面里也有实时日志面板。
+两个 exe 都会在自身目录写 `sender.log` / `receiver.log`（release 版没有控制台窗口，
+所以**任何 panic 都会被写进日志**，包括 egui 内部的异常）。界面里也有实时日志面板。
+
+如果双击后窗口没出来：
+
+1. 看同目录的 `receiver.log` / `sender.log`，最后几行通常就是原因；
+2. 如果是 `PANIC ... egui ...` 这类，把日志发我；
+3. 显卡驱动异常时可尝试把 `%LOCALAPPDATA%` 下的 GPU 缓存清掉再开。
+
+> 依赖固定为 `eframe/egui 0.36 + glow`（OpenGL）渲染：egui ≤0.35 在"刚创建窗口就收到鼠标点击"
+> 时会在 `hit_test` 里 `unwrap` 崩溃（我们复现过，0.36 已修复）；同时不用 wgpu，
+> 避免远程/虚拟显示环境下 DX12 初始化失败。
 
 ## 自检工具
 

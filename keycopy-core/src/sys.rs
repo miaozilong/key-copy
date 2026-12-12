@@ -135,3 +135,14 @@ pub fn focus_window_by_title(needle: &str) -> Option<(HWND, String)> {
         None
     }
 }
+
+/// Show a native message box (used when the GUI itself cannot start).
+pub fn message_box(text: &str) {
+    use windows::core::HSTRING;
+    use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+    let text = HSTRING::from(text);
+    let caption = HSTRING::from("key-copy");
+    unsafe {
+        MessageBoxW(None, &text, &caption, MB_OK | MB_ICONERROR);
+    }
+}
