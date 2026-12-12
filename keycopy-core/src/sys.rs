@@ -146,3 +146,27 @@ pub fn message_box(text: &str) {
         MessageBoxW(None, &text, &caption, MB_OK | MB_ICONERROR);
     }
 }
+
+/// Bring the top level window that sits under `(x, y)` to the foreground.
+///
+/// The sender uses this to focus "the window that shows the QR code" - which is
+/// the receiver window itself when both run on one machine, or the remote
+/// desktop client window when the receiver runs on another machine.
+pub fn activate_window_at(x: i32, y: i32) -> Option<String> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::UI::WindowsAndMessaging::{GetAncestor, WindowFromPoint, GA_ROOT};
+    unsafe {
+        let child = WindowFromPoint(POINT { x, y });
+        if child.0.is_null() {
+            return None;
+        }
+        let root = GetAncestor(child, GA_ROOT);
+        let target = if root.0.is_null() { child } else { root };
+        let title = window_title(target);
+        if force_foreground(target) {
+            Some(title)
+        } else {
+            None
+        }
+    }
+}

@@ -286,23 +286,62 @@ fn run_transfer(state: Arc<Mutex<SenderState>>, path: PathBuf) {
         st.countdown = None;
     }
 
-    // 2. make sure our own window is not the focus target
+    // 2. focus the window that shows the QR code, always when auto_activate
+    if params.auto_activate {
+        let region = { state.lock().unwrap().region };
+        if let Some((x, y, w, h)) = region {
+            match sys::activate_window_at(x + w / 2, y + h / 2) {
+                Some(title) => {
+                    let mut st = state.lock().unwrap();
+                    st.log_line(format!("已激活二维码所在窗口: {title}"));
+                }
+                None => {
+                    let mut st = state.lock().unwrap();
+                    st.log_line("自动激活窗口失败，将等待手工切换焦点");
+                }
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+    }
+
+    // 3. make sure the keystrokes really go to that window
     if let Err(e) = focus_ok(&params) {
         {
             let mut st = state.lock().unwrap();
-            let msg = format!("等待焦点切换: {e}");
+            let msg = format!("当前焦点不对（{e}），准备自动激活二维码所在窗口");
             st.log_line(msg);
         }
-        let wait_until = Instant::now() + Duration::from_secs(60);
+        let wait_until = Instant::now() + Duration::from_secs(90);
+        let mut last_try = Instant::now() - Duration::from_secs(30);
+        let mut tried = false;
         while focus_ok(&params).is_err() {
             if stop.load(Ordering::SeqCst) {
                 stopped(&state);
                 return;
             }
+            if params.auto_activate && last_try.elapsed() > Duration::from_secs(2) {
+                last_try = Instant::now();
+                let region = { state.lock().unwrap().region };
+                let mut ok = false;
+                if let Some((x, y, w, h)) = region {
+                    if let Some(title) = sys::activate_window_at(x + w / 2, y + h / 2) {
+                        ok = true;
+                        if !tried {
+                            let mut st = state.lock().unwrap();
+                            st.log_line(format!("已自动激活二维码所在窗口: {title}"));
+                        }
+                    }
+                }
+                if !ok && !tried {
+                    let mut st = state.lock().unwrap();
+                    st.log_line("自动激活失败：请手动点一下显示二维码的窗口");
+                }
+                tried = true;
+            }
             if Instant::now() > wait_until {
                 fail(
                     &state,
-                    "焦点一直不在远端桌面窗口上，已取消（避免把按键打到别处）".into(),
+                    "焦点一直不显示二维码的窗口上，已取消（避免把按键打到别处）".into(),
                 );
                 return;
             }

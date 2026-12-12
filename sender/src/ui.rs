@@ -230,6 +230,16 @@ impl eframe::App for SenderApp {
                                 });
                                 ui.end_row();
 
+                                ui.label("发送前自动激活窗口");
+                                ui.add_enabled(
+                                    !busy,
+                                    egui::Checkbox::new(
+                                        &mut params.auto_activate,
+                                        "自动切到二维码所在窗口",
+                                    ),
+                                );
+                                ui.end_row();
+
                                 ui.label("目标窗口标题包含 (可空)");
                                 ui.add_enabled(
                                     !busy,

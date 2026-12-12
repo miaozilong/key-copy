@@ -22,6 +22,8 @@ pub struct Params {
     pub inject: InjectMode,
     /// optional foreground window title filter (empty = disabled)
     pub window_filter: String,
+    /// before typing, focus the window that shows the QR code
+    pub auto_activate: bool,
 }
 
 impl Default for Params {
@@ -33,6 +35,7 @@ impl Default for Params {
             max_retries: 0,
             inject: InjectMode::VirtualKey,
             window_filter: String::new(),
+            auto_activate: true,
         }
     }
 }
